@@ -1,0 +1,343 @@
+# Format: @scene id | judul | lokasi | suasana ; @actors jenis,x,z,derajat[,y,skala] ; - narasi ; * pembicara | ucapan
+# ?item / ?!item di depan baris = syarat ; akhiran ~0..2 jumpscare, ^1 ketukan, ^2 lonceng, ^3 lampu padam
+# > teks | tujuan | butuh | dapat | tanda
+
+@scene P | PROLOG — Surat Tanpa Pengirim | 0 | 0
+@actors naya,1.2,-7.8,0,2.75,0.5
+- Hujan turun seperti kerikil ketika Raka menerima sebuah amplop cokelat di depan kamar kosnya.
+- Tidak ada perangko. Tidak ada nama pengirim. Di dalamnya hanya ada foto rumah masa kecilnya, rumah yang sudah tujuh tahun ia hindari.
+- Di balik foto tertulis dengan tinta merah: “Naya masih menunggu. Pulanglah sebelum malam ketujuh.”
+* Raka | Ini tidak mungkin… Naya sudah hilang tujuh tahun.
+- Ponselnya bergetar. Nomor tak dikenal mengirim pesan suara. Raka menekan tombol putar.
+* Suara Naya | Kak… jangan biarkan Ibu menyalakan lampu di ruang bawah.
+- Rekaman berhenti. Dari speaker terdengar tiga ketukan kecil, lalu bisikan: “Kau terlambat.” ^1
+- Raka berangkat malam itu juga. Jalan menuju desa dipenuhi kabut. Ketika mobilnya berhenti di depan rumah, lampu lantai dua menyala sendiri.
+- Di jendela, seorang gadis berdiri membelakanginya.
+- Gadis itu perlahan menoleh… ~0
+> A. Masuk lewat pintu depan | 1
+> B. Memeriksa halaman dan sumur tua | 2
+
+@scene 1 | ADEGAN 1 — Pintu yang Mengenalmu | 1 | 0
+@actors
+@gain kunci
+- Pintu depan tidak terkunci. Begitu Raka menyentuh gagangnya, pintu terbuka perlahan, seolah rumah itu sedang menarik napas. Bau tanah basah dan melati memenuhi ruang tamu.
+* Raka | Aku pulang.
+- Dari lantai atas terdengar langkah kaki kecil berlari.
+- Di atas meja ada foto keluarga. Wajah Naya pada foto itu tercoret, tetapi kaca bingkainya masih utuh. Di bawahnya terselip kertas: “Cari yang disembunyikan di balik jam.”
+- Jam dinding berhenti pada pukul 03.17. Saat Raka memutarnya, bagian belakang jam terbuka. Sebuah kunci kuningan jatuh ke lantai. (Kunci kuningan didapat)
+* Suara perempuan | Jangan bawa kunci itu ke bawah.
+- Raka menoleh. Lorong kosong… ~0
+- Namun di lantai yang basah, ada jejak kaki yang mengarah ke dapur.
+> A. Ikuti jejak kaki ke dapur | 3
+> B. Naik ke kamar Naya | 4
+> C. Pakai kunci kuningan pada lemari kecil | 5
+
+@scene 2 | ADEGAN 2 — Sumur yang Berbisik | 4 | 0
+@actors
+- Halaman belakang dipenuhi rumput liar. Sumur tua ditutup papan lapuk dan diikat kain merah yang sudah menghitam.
+- Raka mendekat. Dari dasar sumur terdengar suara air, padahal hujan tidak cukup deras untuk mengisinya.
+* Suara Naya | Kak… aku di sini.
+- Raka menahan napas. Sebuah tangan pucat muncul di sela papan… ~2
+- Tangan itu menghilang. Di dekat batu sumur ada potongan kain merah yang masih hangat.
+* Raka | Naya? Kalau itu kamu, sebutkan sesuatu yang cuma kita berdua tahu.
+* Suara itu | Kau menyembunyikan bonekaku di loteng.
+- Itu benar. Tetapi kemudian suara tersebut tertawa dengan nada yang bukan milik Naya.
+> A. Ambil kain merah dan kembali ke rumah | 1 || kain
+> B. Angkat papan penutup sumur | 6
+> C. Mundur tanpa menjawab panggilan | 7
+
+@scene 3 | ADEGAN 3 — Dapur yang Masih Hangat | 2 | 0
+@actors
+@gain kaset
+- Di dapur, kompor menyala kecil. Di atas meja ada dua piring nasi yang masih mengepul. Satu piring memiliki sendok kecil bergambar kelinci, sendok milik Naya.
+* Raka | Siapa yang menyiapkan ini?
+- Pintu lemari terbuka sendiri. Di dalamnya, sebuah kaset pita berputar tanpa pemutar. ^1
+* Rekaman Mira | Kalau Raka kembali, jangan biarkan dia membaca nama yang ketujuh. Kita sudah membayar satu nyawa. Jangan sampai rumah meminta dua.
+- Kaset itu berhenti. Raka mengambilnya (Kaset pita didapat), bersama secarik catatan berisi tujuh nama.
+- Nama terakhir ditulis dengan tulisan tangannya sendiri, padahal ia tidak pernah melihat catatan itu.
+> A. Putar kaset sekali lagi | 8
+> B. Bawa kaset dan cari Pak Wiryo di pos tua | 9
+> C. Bakar catatan tujuh nama | 10
+
+@scene 4 | ADEGAN 4 — Kamar Naya | 3 | 0
+@actors
+- Kamar Naya masih sama seperti tujuh tahun lalu. Poster bintang, boneka kelinci, dan lampu tidur berbentuk bulan. Debu menutupi semuanya kecuali sebuah kursi kecil yang menghadap lemari.
+* Naya | Kak, jangan buka. Aku bukan satu-satunya yang ada di dalam. (berbisik dari lemari)
+- Di bawah bantal, Raka menemukan gambar rumah dengan tujuh orang berdiri di sekeliling sumur. Satu orang digambar tanpa wajah.
+- Di belakang gambar tertulis: “Yang dipilih bukan yang paling lemah, tetapi yang paling dicintai.”
+- Pintu lemari bergetar tiga kali. ^1
+> A. Buka lemari | 11
+> B. Ambil gambar dan keluar | 5
+> C. Panggil nama Naya tiga kali | 12
+
+@scene 5 | ADEGAN 5 — Lemari Tujuh Kunci | 1 | 0
+@actors
+- Lemari kecil di ruang tamu terbuka dengan bunyi klik. Di dalamnya ada buku catatan keluarga, foto seorang perempuan bernama Sari, dan denah ruang bawah tanah.
+- Pada halaman terakhir tertulis: “Pintu hanya terbuka bagi darah keluarga dan saksi yang membawa tanda.”
+- Di bawah denah ada catatan tangan: “Jangan percaya pada orang yang tidak memiliki bayangan.”
+- Raka melihat pantulan dirinya di kaca lemari. Di belakangnya berdiri Sari. ~0
+- Namun ketika ia berbalik, ruangan kosong.
+* Sari | Kau mencari adikmu. Aku mencari namaku.
+> A. Tanya Sari tentang namanya | 13
+> B. Ikuti denah menuju ruang bawah tanah | 14
+> C. Tutup lemari dan lari ke luar | 7
+
+@scene 6 | ADEGAN 6 — Dasar Sumur | 5 | 1
+@actors
+- Papan penutup terangkat dengan mudah. Tangga besi turun ke kegelapan yang tidak masuk akal dalamnya. Raka menyalakan senter ponsel.
+- Di dinding sumur tergores kalimat: “Tumbal pertama membuka pintu. Tumbal kedua menjaga pintu.”
+- Di bawah ada ruangan batu kecil. Ada gelang anak-anak, rambut yang diikat benang merah, dan sebuah lonceng.
+- Lonceng itu berbunyi sendiri. ^2
+- Sesuatu yang tinggi muncul dari dinding di belakangnya… ~1
+* Suara Penunggu | Berikan nama yang kau cintai. Aku akan mengembalikan yang hilang.
+> A. Tolak tawaran dan naik kembali | 7
+> B. Sebut nama Naya | 15
+> C. Bunyikan lonceng tiga kali | 16
+
+@scene 7 | ADEGAN 7 — Jalan Keluar | 11 | 0
+@actors wiryo,0.3,-1.6,180
+- Raka berlari menuju pagar. Jalan desa yang tadi terlihat kini berubah menjadi lorong pepohonan. Setiap kali ia berlari, rumah itu tampak semakin dekat.
+- Di tengah kabut, seseorang berdiri membawa lentera: Pak Wiryo.
+* Pak Wiryo | Rumah itu tidak membiarkan orang pergi sebelum ceritanya selesai.
+* Raka | Apa yang terjadi pada Naya?
+* Pak Wiryo | Yang hilang bukan selalu yang mati. Kadang yang hidup justru dikurung.
+- Pak Wiryo menyerahkan secarik kertas: “Cari ruang bawah tanah. Jangan datang tanpa mengetahui siapa yang pertama kali dipersembahkan.”
+> A. Ikuti Pak Wiryo ke pos tua | 9
+> B. Kembali ke rumah dan cari ruang bawah tanah | 14
+
+@scene 8 | ADEGAN 8 — Suara Ketujuh | 2 | 1
+@actors
+- Kaset diputar lagi. Kali ini terdengar suara anak kecil menyanyikan lagu tidur. Di tengah lagu, ada suara lain yang menimpa rekaman.
+* Suara Mira | Sari bukan tumbal pertama. Ia orang yang mencoba menghentikan ritual. Yang pertama adalah….
+- Rekaman tersendat. Lalu terdengar suara Raka kecil: “Aku janji akan menjaga Naya.” ^3
+- Raka menjatuhkan kaset. Ingatan yang selama ini terkunci muncul: malam ketika Naya menghilang, ia melihat ibunya membawa adiknya ke ruang bawah tanah.
+- Ia bersembunyi karena ketakutan.
+> A. Terima ingatan itu dan cari Mira | 17
+> B. Hancurkan kaset | 10
+
+@scene 9 | ADEGAN 9 — Pos Penjaga | 6 | 0
+@actors wiryo,0.2,-1.4,180
+- Pos tua Pak Wiryo berisi koran-koran lama dan foto rumah dari berbagai tahun. Pada foto paling tua, tujuh orang berdiri di halaman. Salah satunya adalah Mira muda.
+- Di belakang mereka ada seorang perempuan yang wajahnya dicoret.
+* Pak Wiryo | Keluarga itu meminta kekayaan. Mereka mengikat janji dengan sesuatu dari bawah tanah. Sari mencoba memutusnya, lalu namanya dihapus dari semua catatan.
+* Raka | Siapa tumbal pertama?
+* Pak Wiryo | Bukan orang asing. Itu sebabnya rumah memilih keluarga yang sama berulang kali.
+- Pak Wiryo memberikan sebuah kertas tua. Di sana tertulis nama Sari, dengan cap jempol merah di sampingnya.
+> A. Percayai Pak Wiryo dan kembali bersama | 14
+> B. Tuduh Pak Wiryo menyembunyikan sesuatu | 18
+
+@scene 10 | ADEGAN 10 — Api yang Tidak Membakar | 1 | 1
+@actors
+- Api menyambar kertas, tetapi nama-nama di atasnya tetap utuh. Justru dinding rumah menghitam dan mengeluarkan suara seperti orang menarik napas.
+- Dari langit-langit menetes air berwarna gelap.
+* Penunggu | Kau boleh membakar kertas. Tetapi kau tidak bisa membakar janji.
+- Pintu depan terbuka. Di luar berdiri Mira, basah kuyup, meski hujan sudah berhenti. ~0
+* Mira | Raka. Sudah waktunya kau tahu apa yang Ibu lakukan.
+> A. Dengarkan Mira | 17
+> B. Tolak dan lari ke ruang bawah tanah | 14
+
+@scene 11 | ADEGAN 11 — Yang di Dalam Lemari | 3 | 1
+@actors naya,0.0,-1.8,180
+- Pintu lemari terbuka sedikit. Raka melihat Naya duduk meringkuk, memeluk boneka kelinci. Wajahnya sama seperti tujuh tahun lalu.
+* Naya | Kak, akhirnya.
+- Raka mengulurkan tangan. Namun di belakang Naya ada sosok tinggi tanpa wajah. ~1
+- Naya menggeleng pelan.
+* Naya | Jangan sentuh aku kalau dia masih berdiri.
+- Sosok itu menunduk. Dari lehernya keluar suara Mira.
+* Sosok | Pilih siapa yang kau bawa keluar.
+> A. Tarik Naya dan hadapi sosok itu | 19
+> B. Mundur dan kunci lemari | 14
+
+@scene 12 | ADEGAN 12 — Tiga Panggilan | 3 | 3
+@actors
+- “Naya. Naya. Naya.”
+- Setelah panggilan ketiga, semua lampu padam. ^3
+- Dari balik lemari terdengar suara kuku menggaruk kayu. Sesuatu berbisik tepat di telinga Raka. ~0
+* Suara | Kau memanggil. Sekarang kau harus menjawab.
+- Raka merasa ada tangan kecil menggenggam tangannya. Tangan itu dingin, tetapi nyata.
+> A. Ikuti genggaman tangan itu | 19
+> B. Lepaskan tangan dan lari | 7
+
+@scene 13 | ADEGAN 13 — Nama yang Dihapus | 7 | 0
+@actors sari,0,-1.6,180
+@gain kain
+@flag sariIkut
+- Sari muncul di ujung lorong. Kali ini ia memiliki bayangan. Wajahnya pucat, matanya lelah.
+* Sari | Aku bukan hantu yang ingin membalas dendam. Aku saksi yang mereka hapus. Aku mencoba menghentikan ritual, tetapi mereka mengikat namaku pada rumah ini.
+* Raka | Bagaimana cara membebaskan Naya?
+* Sari | Buka ruang bawah. Sebut nama orang yang mereka jadikan tumbal pertama. Jangan sebut nama orang yang kau ingin selamatkan.
+- Sari menyerahkan potongan kain merah. (Kain merah didapat)
+> A. Minta Sari ikut | 14
+> B. Tanyakan siapa yang mengikat ritual | 20
+
+@scene 14 | ADEGAN 14 — Tangga di Balik Dinding | 7 | 1
+@actors
+- Denah membawa Raka ke lorong sempit di balik lemari. Ada tujuh anak tangga. Pada anak tangga terakhir terdapat pintu besi dengan lubang kunci kuningan dan lingkaran merah di tengahnya.
+?kunci - Kunci kuningan dari ruang tamu terasa dingin di sakunya. Ukurannya pas dengan lubang kunci itu.
+?!kunci - Raka tidak punya kunci. Dari belakang terdengar suara Pak Wiryo: “Ada cara lain, tapi kau harus membayar dengan ingatan.”
+> A. Gunakan kunci kuningan | 21 | kunci
+> B. Sentuh lingkaran merah dan serahkan satu ingatan | 22
+> C. Kembali mencari kunci di ruang tamu | 1
+
+@scene 15 | ADEGAN 15 — Kesepakatan | 5 | 1
+@actors tall,0,-2.0,180,0,1.2
+- Begitu Raka menyebut nama Naya, air sumur berhenti bergerak. Dari kegelapan muncul bayangan seorang gadis. Wajahnya tertutup rambut.
+* Penunggu | Nama itu cukup. Pulanglah. Adikmu akan berjalan di sampingmu, tetapi ia tidak akan pernah mengingatmu.
+* Raka | Aku tidak setuju.
+- Penunggu tertawa. ~1
+* Penunggu | Kau sudah menyebut namanya. Kesepakatan dimulai.
+> A. Coba batalkan dengan lonceng | 16
+> B. Terima kesepakatan | E3
+
+@scene 16 | ADEGAN 16 — Lonceng Ketiga | 5 | 1
+@actors shadow,0,-1.8,180
+- Raka membunyikan lonceng. Satu kali, rumah bergetar. Dua kali, semua jendela terbuka. ^2
+- Pada bunyi ketiga, suara perempuan tua memenuhi sumur. ^2
+* Suara perempuan | Nama yang pertama bukan nama yang terakhir.
+- Sebuah bayangan terlepas dari dinding dan merangkak naik. Raka melihat wajahnya sendiri pada bayangan itu, lebih tua, matanya kosong. ~0
+> A. Hadapi bayangan dan minta kebenaran | 20
+> B. Kabur sebelum bayangan menyentuhmu | 7
+
+@scene 17 | ADEGAN 17 — Pengakuan Ibu | 8 | 0
+@actors mira,0,-1.4,180
+- Mira duduk di ruang makan. Kedua tangannya gemetar. Ia mengaku bahwa keluarga mereka mewarisi perjanjian dari leluhur.
+- Sari adalah orang yang mencoba memutus ritual, tetapi justru dijadikan penjaga.
+- Bertahun-tahun kemudian, ketika rumah mulai meminta tumbal lagi, Mira membawa Naya ke ruang bawah, bukan untuk membunuhnya, melainkan untuk menukar tempat dengan dirinya.
+* Raka | Kenapa Ibu tidak bilang?
+* Mira | Karena aku pengecut. Aku pikir kalau aku diam, rumah akan melupakan kita.
+- Mira memberikan sebuah nama yang selama ini disembunyikan: Arman, leluhur yang memulai ritual.
+- Ia juga mengaku bahwa nama ketujuh pada catatan adalah nama Raka.
+> A. Maafkan Mira dan pergi bersama ke ruang bawah | 21 | | | miraIkut
+> B. Tinggalkan Mira dan masuk sendirian | 22
+
+@scene 18 | ADEGAN 18 — Penjaga yang Takut | 6 | 1
+@actors wiryo,0.2,-1.4,180
+@gain kunci
+- Pak Wiryo mengakui bahwa ia membantu Mira menyembunyikan Naya di ruang bawah. Ia tidak tahu bahwa rumah akan mengurung mereka berdua.
+- Ia menyerahkan kunci kecil yang membuka pintu samping ruang bawah tanah. (Kunci didapat)
+* Pak Wiryo | Aku menjaga rumah ini karena aku takut kalau pergi, ia akan mencari anak-anak di desa.
+- Dari luar pos terdengar suara langkah mengelilingi bangunan. Pak Wiryo memadamkan lentera. ^3
+> A. Bawa Pak Wiryo kembali ke rumah | 21 | | | wiryoIkut
+> B. Minta Pak Wiryo tetap tinggal dan masuk sendiri | 14
+
+@scene 19 | ADEGAN 19 — Tangan Naya | 3 | 1
+@actors naya,-0.5,-1.7,180;tall,0.9,-2.6,180,0,1.2
+- Raka menarik tangan Naya. Sosok tanpa wajah menerjang. ~1
+- Naya mengangkat boneka kelincinya. Boneka itu mengeluarkan suara tawa anak kecil. Sosok tersebut berhenti, seperti mengenali sesuatu.
+* Naya | Kak, aku bukan dikurung karena aku dipilih. Aku dikurung karena aku menolak memilih orang lain.
+- Naya menjelaskan bahwa Penunggu meminta satu nama setiap generasi. Ia menolak menyebut nama Raka, sehingga rumah menyimpannya sebagai tawanan.
+* Raka | Kita keluar bersama.
+* Naya | Bisa. Tapi kita harus memutus janji, bukan cuma membuka pintu.
+> A. Percaya pada Naya dan cari nama pertama | 20
+> B. Paksa Naya keluar sekarang | E2
+
+@scene 20 | ADEGAN 20 — Nama Pertama | 9 | 0
+@actors sari,0.5,-2.0,180
+- Di ruang arsip, Raka menemukan buku keluarga yang sampulnya terbuat dari kulit tua. Halaman pertama menyebut Arman, leluhur yang meminta kekayaan dengan menyerahkan Sari sebagai tumbal.
+- Namun Sari adalah orang pertama yang menolak perjanjian dan mencoba membongkarnya. Nama yang benar-benar mengikat rumah adalah Arman, ditulis berulang kali mengelilingi simbol sumur.
+* Sari | Ucapkan namanya di hadapan pintu. Lalu hancurkan benda yang menjadi saksi perjanjiannya.
+- Benda itu adalah lonceng kecil dari ruang sumur.
+> A. Bawa buku dan lonceng ke ruang bawah | 21
+> B. Bakar buku tanpa menyentuh lonceng | E4
+
+@scene 21 | ADEGAN 21 — Ruang Perjanjian | 10 | 1
+@actors naya,0,-2.4,180;sari,-1.4,-1.6,180
+- Pintu besi terbuka. Di baliknya ada ruang bundar dengan dinding penuh nama. Di tengah ruangan berdiri kursi kayu kecil. Naya berada di sana, tetapi tubuhnya tampak seperti pantulan di permukaan air.
+?miraIkut - Mira berlutut di samping Raka, wajahnya basah oleh air mata.
+?wiryoIkut - Pak Wiryo menyalakan lenteranya dan menjaga di belakang.
+- Sari berdiri di dekat dinding. Semua menunggu Raka.
+* Penunggu | Satu nama untuk satu pintu. Sebutkan nama yang kau serahkan.
+* Raka | Arman. Nama yang memulai semuanya.
+- Dinding bergetar. Nama Arman menyala merah. Namun Penunggu tertawa. ~1
+* Penunggu | Nama saja tidak cukup. Hancurkan saksi perjanjian.
+?kain - Lonceng kecil berada di atas altar. Kain merah melilit pegangannya, dan Raka bisa membungkusnya sebelum menghancurkannya.
+?!kain - Lonceng kecil berada di atas altar. Tanpa kain merah, tangan Raka akan terluka oleh panasnya.
+> A. Hancurkan lonceng | 23
+> B. Tawarkan dirimu sebagai pengganti Naya | E1
+> C. Biarkan Mira mengambil keputusan | 24
+
+@scene 22 | ADEGAN 22 — Harga Sebuah Ingatan | 7 | 1
+@actors
+- Raka menyentuh lingkaran merah. Satu kenangan hilang: suara tawa Naya saat mereka masih kecil.
+- Pintu terbuka, tetapi Raka tidak lagi yakin mengapa ia ingin menyelamatkan seseorang.
+* Penunggu | Satu ingatan untuk satu langkah. Berapa banyak yang kau sanggup kehilangan?
+- Di balik pintu, ia melihat ruang perjanjian. Di dinding tertulis nama Arman. Ia bisa melanjutkan, tetapi setiap langkah akan menghapus satu kenangan.
+> A. Terus masuk dan cari lonceng | 21
+> B. Berhenti dan mundur | E5
+
+@scene 23 | ADEGAN 23 — Ritual Terakhir | 10 | 1
+@actors naya,0,-2.4,180;tall,0,-3.2,180,0,1.3
+?kain - Raka membungkus lonceng dengan kain merah. Panasnya menembus kain seperti bara. Ia mengangkatnya tinggi-tinggi.
+?!kain - Raka menggenggam lonceng dengan tangan kosong. Panasnya membakar telapak tangannya, tetapi ia tidak melepaskannya.
+* Raka | Arman memulai perjanjian ini. Tidak ada lagi nama yang akan dibayar.
+- Lonceng dihantamkan ke lantai. Suaranya tidak nyaring, justru seperti tarikan napas panjang dari seluruh rumah. ^2
+- Dinding retak. Nama-nama yang terukir terkelupas menjadi debu.
+- Penunggu menjerit, lalu tubuhnya pecah menjadi bayangan-bayangan kecil. ~1
+- Naya jatuh ke lantai dan untuk pertama kalinya tampak benar-benar hidup.
+* Naya | Kak… aku ingat semuanya.
+- Rumah mulai runtuh. Raka harus memilih siapa yang ditarik keluar lebih dulu.
+> A. Selamatkan Naya | E1
+> B. Selamatkan Mira | E6
+> C. Minta Sari menunjukkan jalan untuk semua orang | E7
+
+@scene 24 | ADEGAN 24 — Pengorbanan Mira | 10 | 1
+@actors mira,0,-1.8,180;tall,0,-3.2,180,0,1.3
+- Mira melangkah ke altar. Ia memegang lonceng dengan kedua tangan.
+* Mira | Aku yang membawa Naya ke sini. Aku yang membiarkan ketakutan tumbuh. Kalau rumah ini masih membutuhkan seseorang, ambil aku dan lepaskan anak-anakku.
+* Raka | Ibu, jangan!
+- Penunggu mengulurkan tangan. Sari berteriak agar Raka memecahkan lonceng sekarang, tetapi Mira menahannya. ~1
+> A. Rebut lonceng dan hancurkan | 23
+> B. Biarkan Mira menyelesaikan pengorbanannya | E6
+
+@scene E1 | AKHIR 1 — Fajar yang Dibayar | 0 | 2
+@actors naya,0.3,-1.6,180
+@end ENDING: Harapan dengan kehilangan
+- Raka menyelamatkan Naya dan membawanya keluar saat atap rumah runtuh. Mira tertinggal di dalam, tetapi suara tawanya terdengar dari halaman, bukan sebagai hantu, melainkan sebagai kenangan yang akhirnya tenang.
+- Sari menghilang bersama rumah. Saat matahari terbit, Naya menggenggam tangan kakaknya.
+* Naya | Kita pulang, Kak. Kali ini, jangan tinggalkan aku.
+@moral Cinta sejati bukan tentang memiliki semuanya, melainkan berani melindungi orang lain dan bertanggung jawab atas pilihan.
+
+@scene E2 | AKHIR 2 — Keluar Tanpa Putus | 3 | 3
+@actors naya,0.0,-1.2,0
+@end ENDING: Kutukan berlanjut
+- Raka memaksa Naya keluar tanpa memutus perjanjian. Mereka berhasil mencapai jalan desa.
+- Namun setiap malam, Naya bangun dan berjalan menuju jendela. Di kaca, tulisan muncul dari embun: “Satu nama masih kurang.”
+- Rumah itu tidak runtuh. Ia hanya menunggu. ~0
+@moral Jangan hanya lari dari masalah. Hadapi akar persoalan sebelum dampaknya menyakiti orang lain lagi.
+
+@scene E3 | AKHIR 3 — Adik yang Tak Mengenal | 11 | 0
+@actors naya,0.9,-1.6,180
+@end ENDING: Kesepakatan Penunggu
+- Naya muncul di sisi Raka, hidup dan sehat. Namun ketika Raka menyebut namanya, Naya menatapnya seperti orang asing.
+- Mereka pulang bersama, tetapi tak pernah menjadi kakak dan adik lagi. Dari kejauhan, sumur mengeluarkan bunyi lonceng. ^2
+@moral Jalan pintas yang mengorbankan nilai dan hubungan manusia bukanlah kemenangan. Tidak semua tawaran yang tampak menguntungkan layak diterima.
+
+@scene E4 | AKHIR 4 — Abu yang Bernyanyi | 9 | 1
+@actors
+@end ENDING: Rahasia berpindah tempat
+- Buku terbakar, tetapi lonceng tetap utuh. Api padam tanpa asap. Dari abu terdengar lagu tidur Naya.
+- Raka keluar sendirian, membawa buku yang kini kosong. Bertahun-tahun kemudian, rumah itu muncul kembali di tempat lain.
+@moral Menutupi bukti bukan berarti memperbaiki kesalahan. Perubahan sejati harus menyentuh penyebab masalah.
+
+@scene E5 | AKHIR 5 — Ingatan Terakhir | 11 | 3
+@actors
+@end ENDING: Selamat, tetapi kehilangan diri
+- Raka mundur. Ia berhasil keluar, tetapi tidak lagi ingat nama Naya, wajah ibunya, atau alasan ia datang.
+- Di sakunya ada foto keluarga dengan satu wajah yang terhapus. Ketika seseorang bertanya siapa gadis di foto itu, Raka hanya menjawab:
+* Raka | Aku pernah berjanji.
+@moral Jangan sampai rasa takut membuat kita kehilangan hal yang membentuk diri kita: kenangan, kasih sayang, dan tanggung jawab.
+
+@scene E6 | AKHIR 6 — Ibu Menjadi Penjaga | 0 | 2
+@actors
+@end ENDING: Pengorbanan
+- Mira menahan Penunggu cukup lama agar Raka dan Naya keluar. Rumah runtuh, tetapi Mira tidak ditemukan.
+- Di tempat sumur berdiri, tumbuh bunga melati. Setiap tahun, pada malam yang sama, bunga itu mekar meski musim kemarau.
+@moral Kasih sayang harus disertai tanggung jawab. Mengakui kesalahan lebih awal dapat mencegah orang yang kita cintai menanggung akibatnya.
+
+@scene E7 | AKHIR 7 — Semua Nama Dilepaskan | 0 | 2
+@actors sari,0.4,-1.6,180
+@end ENDING TERBAIK: Rantai tumbal terputus
+- Sari menunjukkan jalan rahasia. Raka, Naya, Mira, dan Pak Wiryo keluar bersama.
+- Saat rumah runtuh, semua nama di dinding berubah menjadi cahaya kecil. Sari berdiri di ambang pintu, tersenyum, lalu lenyap.
+- Untuk pertama kalinya, rumah itu tidak meminta siapa pun tinggal.
+@moral Kebenaran, keberanian, kerja sama, dan tanggung jawab dapat memutus lingkaran keburukan. Inilah kemenangan yang sesungguhnya.
