@@ -1,5 +1,5 @@
 # Format: @scene id | judul | lokasi | suasana ; @actors jenis,x,z,derajat[,y,skala] ; - narasi ; * pembicara | ucapan
-# ?item / ?!item di depan baris = syarat ; akhiran ~0..2 jumpscare, ^1 ketukan, ^2 lonceng, ^3 lampu padam
+# ?item / ?!item di depan baris = syarat ; akhiran ~0..2 jumpscare, ^1 ketukan, ^2 lonceng, ^3 lampu padam ; ~3 jumpscare video ; ^4 bisik ^5 pintu ^6 langkah ^7 tawa kecil ^8 tawa jahat ^9 gempa
 # > teks | tujuan | butuh | dapat | tanda
 
 @scene P | PROLOG — Surat Tanpa Pengirim | 0 | 0
@@ -13,16 +13,16 @@
 - Rekaman berhenti. Dari speaker terdengar tiga ketukan kecil, lalu bisikan: “Kau terlambat.” ^1
 - Raka berangkat malam itu juga. Jalan menuju desa dipenuhi kabut. Ketika mobilnya berhenti di depan rumah, lampu lantai dua menyala sendiri.
 - Di jendela, seorang gadis berdiri membelakanginya.
-- Gadis itu perlahan menoleh… ~0
+- Gadis itu perlahan menoleh… ~3
 > A. Masuk lewat pintu depan | 1
 > B. Memeriksa halaman dan sumur tua | 2
 
 @scene 1 | ADEGAN 1 — Pintu yang Mengenalmu | 1 | 0
 @actors
 @gain kunci
-- Pintu depan tidak terkunci. Begitu Raka menyentuh gagangnya, pintu terbuka perlahan, seolah rumah itu sedang menarik napas. Bau tanah basah dan melati memenuhi ruang tamu.
+- Pintu depan tidak terkunci. Begitu Raka menyentuh gagangnya, pintu terbuka perlahan, seolah rumah itu sedang menarik napas. Bau tanah basah dan melati memenuhi ruang tamu. ^5
 * Raka | Aku pulang.
-- Dari lantai atas terdengar langkah kaki kecil berlari.
+- Dari lantai atas terdengar langkah kaki kecil berlari. ^6
 - Di atas meja ada foto keluarga. Wajah Naya pada foto itu tercoret, tetapi kaca bingkainya masih utuh. Di bawahnya terselip kertas: “Cari yang disembunyikan di balik jam.”
 - Jam dinding berhenti pada pukul 03.17. Saat Raka memutarnya, bagian belakang jam terbuka. Sebuah kunci kuningan jatuh ke lantai. (Kunci kuningan didapat)
 * Suara perempuan | Jangan bawa kunci itu ke bawah.
@@ -41,7 +41,7 @@
 - Tangan itu menghilang. Di dekat batu sumur ada potongan kain merah yang masih hangat.
 * Raka | Naya? Kalau itu kamu, sebutkan sesuatu yang cuma kita berdua tahu.
 * Suara itu | Kau menyembunyikan bonekaku di loteng.
-- Itu benar. Tetapi kemudian suara tersebut tertawa dengan nada yang bukan milik Naya.
+- Itu benar. Tetapi kemudian suara tersebut tertawa dengan nada yang bukan milik Naya. ^7
 > A. Ambil kain merah dan kembali ke rumah | 1 || kain
 > B. Angkat papan penutup sumur | 6
 > C. Mundur tanpa menjawab panggilan | 7
@@ -62,7 +62,7 @@
 @scene 4 | ADEGAN 4 — Kamar Naya | 3 | 0
 @actors
 - Kamar Naya masih sama seperti tujuh tahun lalu. Poster bintang, boneka kelinci, dan lampu tidur berbentuk bulan. Debu menutupi semuanya kecuali sebuah kursi kecil yang menghadap lemari.
-* Naya | Kak, jangan buka. Aku bukan satu-satunya yang ada di dalam. (berbisik dari lemari)
+* Naya | Kak, jangan buka. Aku bukan satu-satunya yang ada di dalam. (berbisik dari lemari) ^4
 - Di bawah bantal, Raka menemukan gambar rumah dengan tujuh orang berdiri di sekeliling sumur. Satu orang digambar tanpa wajah.
 - Di belakang gambar tertulis: “Yang dipilih bukan yang paling lemah, tetapi yang paling dicintai.”
 - Pintu lemari bergetar tiga kali. ^1
@@ -152,7 +152,7 @@
 @actors
 - “Naya. Naya. Naya.”
 - Setelah panggilan ketiga, semua lampu padam. ^3
-- Dari balik lemari terdengar suara kuku menggaruk kayu. Sesuatu berbisik tepat di telinga Raka. ~0
+- Dari balik lemari terdengar suara kuku menggaruk kayu. Sesuatu berbisik tepat di telinga Raka. ~3 ^4
 * Suara | Kau memanggil. Sekarang kau harus menjawab.
 - Raka merasa ada tangan kecil menggenggam tangannya. Tangan itu dingin, tetapi nyata.
 > A. Ikuti genggaman tangan itu | 19
@@ -184,7 +184,7 @@
 - Begitu Raka menyebut nama Naya, air sumur berhenti bergerak. Dari kegelapan muncul bayangan seorang gadis. Wajahnya tertutup rambut.
 * Penunggu | Nama itu cukup. Pulanglah. Adikmu akan berjalan di sampingmu, tetapi ia tidak akan pernah mengingatmu.
 * Raka | Aku tidak setuju.
-- Penunggu tertawa. ~1
+- Penunggu tertawa. ~1 ^8
 * Penunggu | Kau sudah menyebut namanya. Kesepakatan dimulai.
 > A. Coba batalkan dengan lonceng | 16
 > B. Terima kesepakatan | E3
@@ -248,7 +248,7 @@
 - Sari berdiri di dekat dinding. Semua menunggu Raka.
 * Penunggu | Satu nama untuk satu pintu. Sebutkan nama yang kau serahkan.
 * Raka | Arman. Nama yang memulai semuanya.
-- Dinding bergetar. Nama Arman menyala merah. Namun Penunggu tertawa. ~1
+- Dinding bergetar. Nama Arman menyala merah. Namun Penunggu tertawa. ~1 ^9
 * Penunggu | Nama saja tidak cukup. Hancurkan saksi perjanjian.
 ?kain - Lonceng kecil berada di atas altar. Kain merah melilit pegangannya, dan Raka bisa membungkusnya sebelum menghancurkannya.
 ?!kain - Lonceng kecil berada di atas altar. Tanpa kain merah, tangan Raka akan terluka oleh panasnya.
@@ -275,7 +275,7 @@
 - Penunggu menjerit, lalu tubuhnya pecah menjadi bayangan-bayangan kecil. ~1
 - Naya jatuh ke lantai dan untuk pertama kalinya tampak benar-benar hidup.
 * Naya | Kak… aku ingat semuanya.
-- Rumah mulai runtuh. Raka harus memilih siapa yang ditarik keluar lebih dulu.
+- Rumah mulai runtuh. Raka harus memilih siapa yang ditarik keluar lebih dulu. ^9
 > A. Selamatkan Naya | E1
 > B. Selamatkan Mira | E6
 > C. Minta Sari menunjukkan jalan untuk semua orang | E7
@@ -302,7 +302,7 @@
 @end ENDING: Kutukan berlanjut
 - Raka memaksa Naya keluar tanpa memutus perjanjian. Mereka berhasil mencapai jalan desa.
 - Namun setiap malam, Naya bangun dan berjalan menuju jendela. Di kaca, tulisan muncul dari embun: “Satu nama masih kurang.”
-- Rumah itu tidak runtuh. Ia hanya menunggu. ~0
+- Rumah itu tidak runtuh. Ia hanya menunggu. ~3
 @moral Jangan hanya lari dari masalah. Hadapi akar persoalan sebelum dampaknya menyakiti orang lain lagi.
 
 @scene E3 | AKHIR 3 — Adik yang Tak Mengenal | 11 | 0

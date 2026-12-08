@@ -21,17 +21,20 @@ import javax.microedition.khronos.opengles.GL10;
 /** Adegan 3D low-poly untuk cerita: ruangan, tokoh, dan jumpscare. */
 final class SceneRenderer implements GLSurfaceView.Renderer {
     private static final String VS =
-            "uniform mat4 uVP; uniform mat4 uModel;\n"
+            "uniform mat4 uVP; uniform mat4 uModel; uniform float uSnap;\n"
                     + "attribute vec3 aPos; attribute vec3 aNrm;\n"
                     + "varying vec3 vN; varying vec3 vW; varying vec3 vL;\n"
                     + "void main(){ vec4 w = uModel*vec4(aPos,1.0); vW = w.xyz; vL = aPos;\n"
-                    + " vN = (uModel*vec4(aNrm,0.0)).xyz; gl_Position = uVP*w; }\n";
+                    + " vN = (uModel*vec4(aNrm,0.0)).xyz; vec4 p = uVP*w;\n"
+                    + " if (uSnap > 0.0) { p.xy = floor(p.xy / p.w * uSnap + 0.5) / uSnap * p.w; }\n"
+                    + " gl_Position = p; }\n";
     private static final String FS =
             "precision mediump float;\n"
                     + "uniform sampler2D uTex; uniform float uTs; uniform float uMode;\n"
                     + "uniform vec3 uColor; uniform float uEmis; uniform float uAlpha;\n"
                     + "uniform vec3 uAmb; uniform vec3 uLampPos; uniform vec3 uLampCol;\n"
                     + "uniform vec3 uCam; uniform vec3 uFog; uniform float uFogD; uniform float uFlash;\n"
+                    + "uniform vec2 uRes; uniform float uTime; uniform vec4 uFx; uniform float uBright;\n"
                     + "varying vec3 vN; varying vec3 vW; varying vec3 vL;\n"
                     + "void main(){\n"
                     + " vec3 n = normalize(vN);\n"
@@ -46,11 +49,20 @@ final class SceneRenderer implements GLSurfaceView.Renderer {
                     + " vec3 c = mix(base * l, base, uEmis);\n"
                     + " float f = clamp(length(vW - uCam) * uFogD, 0.0, 1.0); f = f * f;\n"
                     + " c = mix(c, uFog, f) + vec3(uFlash);\n"
-                    + " c = floor(c * 32.0 + 0.5) / 32.0;\n"
+                    + " c *= uBright;\n"
+                    + " vec2 fc = gl_FragCoord.xy;\n"
+                    + " float bx = mod(fc.x, 4.0), by = mod(fc.y, 4.0);\n"
+                    + " float bi = mod(bx * 4.0 + by * 7.0 + floor(bx / 2.0) * 5.0 + floor(by / 2.0) * 3.0, 16.0) / 16.0;\n"
+                    + " float dz = uFx.x > 0.5 ? bi : 0.5;\n"
+                    + " c = floor(c * 31.0 + dz) / 31.0;\n"
+                    + " if (uFx.y > 0.5) c *= 0.88 + 0.12 * mod(floor(fc.y), 2.0);\n"
+                    + " if (uFx.z > 0.5) { float h = fract(sin(dot(fc + floor(uTime * 24.0), vec2(12.9898, 78.233))) * 43758.5453); c += (h - 0.5) * 0.07; }\n"
+                    + " if (uFx.w > 0.5) { vec2 q = fc / uRes - 0.5; c *= clamp(1.25 - dot(q, q) * 2.1, 0.0, 1.0); }\n"
                     + " gl_FragColor = vec4(c, uAlpha);\n"
                     + "}\n";
 
-    private int prog, aPos, aNrm, uVP, uModel, uColor, uEmis, uAlpha, uAmb, uLampPos, uLampCol, uCam, uFog, uFogD, uFlash, uTex, uTs, uMode;
+    private int prog, aPos, aNrm, uVP, uModel, uColor, uEmis, uAlpha, uAmb, uLampPos, uLampCol, uCam, uFog, uFogD, uFlash, uTex, uTs, uMode, uSnap, uRes, uTime, uFx, uBright;
+    private int surfW = 300, surfH = 400;
     private final int[] texIds = new int[16];
     private int curTex = -1;
     private FloatBuffer cube, cyl8, sphere, cone, cylT, sphL;
@@ -366,8 +378,8 @@ final class SceneRenderer implements GLSurfaceView.Renderer {
         int[] id = new int[1];
         GLES20.glGenTextures(1, id, 0);
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, id[0]);
-        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR_MIPMAP_LINEAR);
-        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR);
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_NEAREST_MIPMAP_NEAREST);
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_NEAREST);
         GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_REPEAT);
         GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_REPEAT);
         GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bm, 0);
@@ -722,9 +734,98 @@ final class SceneRenderer implements GLSurfaceView.Renderer {
                 break;
             }
         }
+        details(l, md);
         float amul = 1f;
         if (md == 2) amul = 1f;
         amb[0] *= amul;
+    }
+
+    /** Detail tambahan di semua adegan: sarang laba-laba, retakan, noda, lilin, bingkai. */
+    private void details(int l, int md) {
+        boolean indoor = l != 0 && l != 4 && l != 11;
+        Random r = new Random(100 + l * 7 + md);
+        if (indoor) {
+            float w = l == 7 ? 4f : 5f;
+            // sarang laba-laba di sudut
+            for (int i = 0; i < 4; i++) {
+                float sx = (i % 2 == 0 ? -1 : 1) * (w / 2 - 0.1f);
+                add(CU, sx, 2.9f, -4.4f, 0.55f, 0.02f, 0.5f, 0, 0, 0xB8B4AC, 0, 0f, 0.5f);
+                add(CU, sx, 2.75f, -4.4f, 0.25f, 0.3f, 0.02f, 0, 0, 0x908C84, 0, 0f, 0.4f);
+            }
+            // retakan dan noda di dinding belakang
+            for (int i = 0; i < 5; i++) {
+                float x = -2f + r.nextFloat() * 4f, y = 0.6f + r.nextFloat() * 1.8f;
+                add(CU, x, y, -4.48f, 0.04f, 0.5f + r.nextFloat() * 0.6f, 0.02f, 0, 0, 0x0C0806, 0, 0f, 0f);
+                add(CU, x + 0.08f, y - 0.2f, -4.48f, 0.3f, 0.03f, 0.02f, 20, 0, 0x0C0806, 0, 0f, 0f);
+            }
+            // papan lantai dan debu di lantai
+            for (int i = 0; i < 6; i++) {
+                add(CU, -1.5f + r.nextFloat() * 3f, 0.005f, -3f + r.nextFloat() * 5f, 0.5f + r.nextFloat() * 0.6f, 0.01f, 0.35f, r.nextFloat() * 90, 0, 0x120E0C, 0, 0f, 0f);
+            }
+            // bingkai foto miring dan lampu
+            if (l != 5 && l != 7 && l != 10) {
+                add(CU, -1.9f, 1.9f, -4.47f, 0.5f, 0.65f, 0.04f, 0, 0, 0x2A1C12, 0, 0f, 0f);
+                add(CU, -1.9f, 1.9f, -4.44f, 0.4f, 0.55f, 0.02f, 0, 0, 0x706858, 0, 0f, 0f);
+                add(CU, 1.8f, 2.0f, -4.47f, 0.45f, 0.35f, 0.04f, 0, 6, 0x2A1C12, 0, 0f, 0f);
+            }
+            // lilin / lampu kecil
+            if (l == 1 || l == 3 || l == 8 || l == 9) {
+                C(1.9f, 0.08f, -3.5f, 0.1f, 0.16f, 0.1f, 0xCFC8B0);
+                E(1.9f, 0.2f, -3.5f, 0.05f, 0.09f, 0.05f, 0xFFC060);
+            }
+        }
+        if (md == 1 || md == 3) {
+            // noda darah di lantai dan dinding
+            for (int i = 0; i < 5; i++) {
+                float x = -1.8f + r.nextFloat() * 3.6f, z = -3.5f + r.nextFloat() * 5f;
+                add(CU, x, 0.012f, z, 0.3f + r.nextFloat() * 0.5f, 0.01f, 0.25f + r.nextFloat() * 0.4f, r.nextFloat() * 180, 0, 0x4A0806, 0, 0f, 0f);
+            }
+            if (indoor) {
+                for (int i = 0; i < 3; i++) {
+                    float x = -2f + r.nextFloat() * 4f;
+                    add(CU, x, 1.4f, -4.47f, 0.07f, 0.9f + r.nextFloat() * 0.8f, 0.02f, 0, 0, 0x520A08, 0, 0f, 0f);
+                }
+            }
+        }
+        if (l == 0 || l == 11 || l == 4) {
+            // semak, batu, dan batu nisan kecil
+            for (int i = 0; i < 9; i++) {
+                float x = -7f + r.nextFloat() * 14f, z = -2f - r.nextFloat() * 8f;
+                if (Math.abs(x) < 1.2f) continue;
+                if (i % 3 == 0) B(x, 0.15f, z, 0.5f, 0.3f, 0.4f, 0x4A4A46, 1, 0.3f);
+                else add(SP, x, 0.2f, z, 0.6f, 0.4f, 0.6f, 0, 0, 0x1A2E1A, 0, 0f, 0f);
+            }
+        }
+    }
+
+    private void drawParticles() {
+        boolean out = loc == 0 || loc == 4 || loc == 11;
+        GLES20.glUniform1f(uMode, 0f);
+        useTex(0, 0f);
+        if (out && mood != 2 && Cfg.rain) {
+            for (int i = 0; i < 46; i++) {
+                float fx = fr(i * 3.1f), fz = fr(i * 7.7f + 1.3f);
+                float y = 5f - ((time * (7.5f + (i % 5)) + fr(i * 1.9f) * 5f) % 5f);
+                Matrix.setIdentityM(m, 0);
+                Matrix.translateM(m, 0, -5f + fx * 10f, y, 2f - fz * 9f);
+                Matrix.scaleM(m, 0, 0.012f, 0.32f, 0.012f);
+                draw(cube, 36, m, 0.6f, 0.65f, 0.75f, 1f, 0.5f);
+            }
+        } else if (!out) {
+            for (int i = 0; i < 22; i++) {
+                float fx = fr(i * 2.3f), fy = fr(i * 5.9f + 0.4f), fz = fr(i * 9.1f + 2.2f);
+                Matrix.setIdentityM(m, 0);
+                Matrix.translateM(m, 0, -2f + fx * 4f + (float) Math.sin(time * 0.3f + i) * 0.15f,
+                        0.2f + ((fy * 2.4f + time * 0.05f) % 2.4f), 2.5f - fz * 6f);
+                Matrix.scaleM(m, 0, 0.018f, 0.018f, 0.018f);
+                draw(cube, 36, m, 0.85f, 0.8f, 0.7f, 1f, 0.45f);
+            }
+        }
+    }
+
+    private static float fr(float x) {
+        float v = (float) Math.sin(x * 12.9898f) * 43758.5453f;
+        return v - (float) Math.floor(v);
     }
 
     // ===== tokoh =====
@@ -896,6 +997,11 @@ final class SceneRenderer implements GLSurfaceView.Renderer {
         uTex = GLES20.glGetUniformLocation(prog, "uTex");
         uTs = GLES20.glGetUniformLocation(prog, "uTs");
         uMode = GLES20.glGetUniformLocation(prog, "uMode");
+        uSnap = GLES20.glGetUniformLocation(prog, "uSnap");
+        uRes = GLES20.glGetUniformLocation(prog, "uRes");
+        uTime = GLES20.glGetUniformLocation(prog, "uTime");
+        uFx = GLES20.glGetUniformLocation(prog, "uFx");
+        uBright = GLES20.glGetUniformLocation(prog, "uBright");
         for (int i = 0; i < texIds.length; i++) texIds[i] = makeTex(i);
         cube = buf(makeCube());
         cyl8 = buf(makeCyl(8, 1f, 1f));
@@ -916,6 +1022,8 @@ final class SceneRenderer implements GLSurfaceView.Renderer {
     public void onSurfaceChanged(GL10 gl, int width, int height) {
         GLES20.glViewport(0, 0, width, height);
         aspect = width / (float) Math.max(1, height);
+        surfW = width;
+        surfH = height;
     }
 
     private void draw(FloatBuffer mesh, int count, float[] model, float r, float g, float b, float emis, float alpha) {
@@ -1005,10 +1113,11 @@ final class SceneRenderer implements GLSurfaceView.Renderer {
         curTex = -1;
 
         float ease = Math.max(0f, 1f - sceneT / 1.6f);
-        float sx = (float) Math.sin(sceneT * 0.35f) * 0.1f;
-        float sy = (float) Math.sin(sceneT * 0.5f) * 0.03f;
+        float swayK = Cfg.sway ? 1f : 0f;
+        float sx = (float) Math.sin(sceneT * 0.35f) * 0.1f * swayK;
+        float sy = (float) Math.sin(sceneT * 0.5f) * 0.03f * swayK;
         float push = Math.min(sceneT * 0.025f, 0.3f);
-        float sh = scareT >= 0f ? 0.12f * (1f - Math.min(1f, scareT / 1.3f)) : 0f;
+        float sh = scareT >= 0f ? (Cfg.scare == 1 ? 0.05f : 0.12f) * (1f - Math.min(1f, scareT / 1.3f)) : 0f;
         float shx = (rnd.nextFloat() - 0.5f) * sh, shy = (rnd.nextFloat() - 0.5f) * sh;
         float ex = cam[0] + sx + shx, ey = cam[1] + sy + shy, ez = cam[2] + ease * ease * 0.9f - push;
         Matrix.setLookAtM(view, 0, ex, ey, ez, cam[3], cam[4], cam[5], 0, 1, 0);
@@ -1029,6 +1138,11 @@ final class SceneRenderer implements GLSurfaceView.Renderer {
         GLES20.glUniform1f(uFlash, flash);
         GLES20.glUniform1i(uTex, 0);
         GLES20.glUniform1f(uMode, 0f);
+        GLES20.glUniform1f(uSnap, Cfg.wobble ? 120f : 0f);
+        GLES20.glUniform2f(uRes, surfW, surfH);
+        GLES20.glUniform1f(uTime, time);
+        GLES20.glUniform4f(uFx, Cfg.dither ? 1f : 0f, Cfg.scan ? 1f : 0f, Cfg.grain ? 1f : 0f, Cfg.vignette ? 1f : 0f);
+        GLES20.glUniform1f(uBright, Cfg.bright);
 
         for (int i = 0; i < props.size(); i++) {
             Prop p = props.get(i);
@@ -1041,6 +1155,7 @@ final class SceneRenderer implements GLSurfaceView.Renderer {
             draw(meshOf(p.mesh), countOf(p.mesh), m, ((p.col >> 16) & 255) / 255f, ((p.col >> 8) & 255) / 255f, (p.col & 255) / 255f, p.emis, 1f);
         }
         for (Story.Actor a : actors) drawActor(a);
+        drawParticles();
         if (scareT >= 0f) drawScare(scareT);
     }
 }

@@ -20,6 +20,8 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.SeekBar;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -54,7 +56,7 @@ public class MainActivity extends Activity {
     private ScrollView textScroll;
     private View flashV, fadeV;
     private FrameLayout mainMenu, pauseMenu, endingView, galleryView;
-    private TextView btnContinue, btnSound, btnSound2, endingsBtn;
+    private TextView btnContinue, endingsBtn;
 
     private int dp(float v) {
         return Math.round(v * getResources().getDisplayMetrics().density);
@@ -82,8 +84,11 @@ public class MainActivity extends Activity {
         v.setGravity(Gravity.CENTER);
         v.setLetterSpacing(0.08f);
         v.setPadding(dp(16), dp(13), dp(16), dp(13));
-        v.setBackground(box(0xFF1A0E10, 0xFF7A2A2A, 6));
-        v.setOnClickListener(x -> r.run());
+        v.setBackground(box(0xFF1A0E10, 0xFF9A2A2A, 0));
+        v.setOnClickListener(x -> {
+            sfx.shot("step_stone0", 0.5f);
+            r.run();
+        });
         return v;
     }
 
@@ -102,9 +107,9 @@ public class MainActivity extends Activity {
                     WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         }
         story = Story.load(this);
-        sfx = new Sfx();
         prefs = getSharedPreferences("tumbal", MODE_PRIVATE);
-        sfx.setOn(prefs.getBoolean("sound", true));
+        Cfg.load(prefs);
+        sfx = new Sfx();
 
         outer = new FrameLayout(this);
         outer.setBackgroundColor(Color.BLACK);
@@ -210,12 +215,84 @@ public class MainActivity extends Activity {
         outer.addView(fadeV, new FrameLayout.LayoutParams(-1, -1));
 
         setContentView(outer);
-        outer.post(() -> {
-            DisplayMetrics dm = getResources().getDisplayMetrics();
-            int w = dm.widthPixels, hh = Math.round(dm.heightPixels * 0.56f);
-            gl.getHolder().setFixedSize(Math.max(360, w * 6 / 10), Math.max(360, hh * 6 / 10));
-        });
+        outer.post(this::applyRes);
+        buildSettings();
+        applyTextSize();
         showMenuScene();
+        playIntro(R.raw.intro_y, 1f, () -> {
+        });
+    }
+
+    private void applyRes() {
+        DisplayMetrics dm = getResources().getDisplayMetrics();
+        int w = dm.widthPixels, hh = Math.round(dm.heightPixels * 0.56f);
+        float k = Cfg.res == 0 ? 0.4f : Cfg.res == 1 ? 0.55f : 0.75f;
+        gl.getHolder().setFixedSize(Math.max(240, Math.round(w * k)), Math.max(240, Math.round(hh * k)));
+    }
+
+    // ===== video: intro dan jumpscare =====
+    private VideoView video;
+
+    private void playIntro(int raw, float vol, final Runnable after) {
+        stopVideo();
+        final FrameLayout holder = new FrameLayout(this);
+        holder.setBackgroundColor(Color.BLACK);
+        holder.setClickable(true);
+        final boolean[] fin = {false};
+        final Runnable end = () -> {
+            if (fin[0]) return;
+            fin[0] = true;
+            outer.removeView(holder);
+            video = null;
+            after.run();
+        };
+        video = new VideoView(this, raw, vol, () -> h.post(end));
+        holder.addView(video, new FrameLayout.LayoutParams(-1, -1));
+        holder.setOnClickListener(v -> {
+            if (video != null) video.skip();
+            else end.run();
+        });
+        outer.addView(holder, new FrameLayout.LayoutParams(-1, -1));
+    }
+
+    private void stopVideo() {
+        if (video != null) {
+            video.release();
+            video = null;
+        }
+    }
+
+    private void playScareVideo() {
+        sfx.setPaused(false);
+        final FrameLayout holder = new FrameLayout(this);
+        holder.setBackgroundColor(Color.BLACK);
+        holder.setClickable(true);
+        final boolean[] fin = {false};
+        final VideoView[] vv = new VideoView[1];
+        final Runnable end = () -> {
+            if (fin[0]) return;
+            fin[0] = true;
+            holder.animate().alpha(0f).setDuration(250).withEndAction(() -> outer.removeView(holder)).start();
+        };
+        vv[0] = new VideoView(this, R.raw.jumpscare_ghost, Math.min(1f, Cfg.master * Math.max(0.3f, Cfg.sfx)), () -> h.post(end));
+        holder.addView(vv[0], new FrameLayout.LayoutParams(-1, -1));
+        outer.addView(holder, new FrameLayout.LayoutParams(-1, -1));
+        sfx.duckNow(6f);
+        vibrate(500);
+        h.postDelayed(end, 5600);
+    }
+
+    private void vibrate(int ms) {
+        if (!Cfg.vibrate) return;
+        try {
+            Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+            if (v != null && v.hasVibrator()) {
+                if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
+                else v.vibrate(ms);
+            }
+        } catch (Throwable e) {
+            // abaikan
+        }
     }
 
     // ===== menu =====
@@ -227,36 +304,209 @@ public class MainActivity extends Activity {
     }
 
     private void buildMainMenu() {
-        mainMenu = overlay(0xAA000000);
+        mainMenu = overlay(0xFF050203);
+        final ImageView art = new ImageView(this);
+        art.setImageResource(R.drawable.menu_art);
+        art.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        mainMenu.addView(art, new FrameLayout.LayoutParams(-1, -1));
+        ValueAnimator kb = ValueAnimator.ofFloat(1.04f, 1.16f);
+        kb.setDuration(14000);
+        kb.setRepeatMode(ValueAnimator.REVERSE);
+        kb.setRepeatCount(ValueAnimator.INFINITE);
+        kb.addUpdateListener(a -> {
+            float k = (float) a.getAnimatedValue();
+            art.setScaleX(k);
+            art.setScaleY(k);
+            art.setTranslationX((k - 1.1f) * dp(160));
+        });
+        kb.start();
+        View dim = new View(this);
+        GradientDrawable dg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0x66000000, 0x22000000, 0xCC000000, 0xEE000000});
+        dim.setBackground(dg);
+        mainMenu.addView(dim, new FrameLayout.LayoutParams(-1, -1));
+        mainMenu.addView(new FxView(this), new FrameLayout.LayoutParams(-1, -1));
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
         c.setGravity(Gravity.CENTER_HORIZONTAL);
-        c.setPadding(dp(36), dp(60), dp(36), dp(40));
-        TextView t1 = label("RUMAH", 40, 0xFFC8321E, Typeface.BOLD);
-        TextView t2 = label("BEKAS TUMBAL", 40, 0xFFC8321E, Typeface.BOLD);
-        t1.setLetterSpacing(0.12f);
-        t2.setLetterSpacing(0.06f);
-        t1.setShadowLayer(18f, 0f, 0f, 0xFF000000);
-        t2.setShadowLayer(18f, 0f, 0f, 0xFF000000);
-        TextView sub = label("cerita horor interaktif", 13, 0xFFB8A8A0, Typeface.ITALIC);
+        c.setPadding(dp(36), dp(56), dp(36), dp(36));
+        TextView t1 = label("RUMAH", 42, 0xFFC8321E, Typeface.BOLD);
+        TextView t2 = label("BEKAS TUMBAL", 36, 0xFFC8321E, Typeface.BOLD);
+        t1.setLetterSpacing(0.14f);
+        t2.setLetterSpacing(0.05f);
+        t1.setShadowLayer(14f, 3f, 3f, 0xFF000000);
+        t2.setShadowLayer(14f, 3f, 3f, 0xFF000000);
+        TextView sub = label("cerita horor interaktif", 13, 0xFFC8B8B0, Typeface.ITALIC);
         sub.setLetterSpacing(0.1f);
-        c.addView(t1, lp(-2, -2, 40));
+        c.addView(t1, lp(-2, -2, 24));
         c.addView(t2, lp(-2, -2, 0));
         c.addView(sub, lp(-2, -2, 8));
         View sp = new View(this);
         c.addView(sp, new LinearLayout.LayoutParams(-1, 0, 1f));
         c.addView(button("MULAI BARU", () -> startNew()), lp(-1, -2, 0));
         btnContinue = button("LANJUTKAN", () -> continueGame());
-        c.addView(btnContinue, lp(-1, -2, 12));
+        c.addView(btnContinue, lp(-1, -2, 10));
         endingsBtn = button("DAFTAR AKHIR", () -> showGallery(true));
-        c.addView(endingsBtn, lp(-1, -2, 12));
-        btnSound = button("", () -> toggleSound());
-        c.addView(btnSound, lp(-1, -2, 12));
-        TextView foot = label("Jangan menjawab jika ada yang memanggil namamu dari sumur.", 11, 0xFF7A6A64, Typeface.ITALIC);
+        c.addView(endingsBtn, lp(-1, -2, 10));
+        c.addView(button("PENGATURAN", () -> showSettings(true)), lp(-1, -2, 10));
+        TextView foot = label("Jangan menjawab jika ada yang memanggil namamu dari sumur.", 11, 0xFF9A8A84, Typeface.ITALIC);
         foot.setGravity(Gravity.CENTER);
-        c.addView(foot, lp(-1, -2, 24));
+        c.addView(foot, lp(-1, -2, 20));
         mainMenu.addView(c, new FrameLayout.LayoutParams(-1, -1));
         outer.addView(mainMenu, new FrameLayout.LayoutParams(-1, -1));
+    }
+
+    // ===== pengaturan =====
+    private FrameLayout settingsView;
+
+    private void buildSettings() {
+        settingsView = overlay(0xF2080506);
+        settingsView.setVisibility(View.GONE);
+        outer.addView(settingsView, new FrameLayout.LayoutParams(-1, -1));
+    }
+
+    private void showSettings(boolean show) {
+        if (!show) {
+            settingsView.setVisibility(View.GONE);
+            Cfg.save(prefs);
+            return;
+        }
+        settingsView.removeAllViews();
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+        c.setPadding(dp(22), dp(48), dp(22), dp(20));
+        c.addView(label("PENGATURAN", 20, 0xFFC8321E, Typeface.BOLD), lp(-2, -2, 0));
+        ScrollView sv = new ScrollView(this);
+        sv.setVerticalScrollBarEnabled(false);
+        LinearLayout l = new LinearLayout(this);
+        l.setOrientation(LinearLayout.VERTICAL);
+        l.addView(head("SUARA"), lp(-1, -2, 14));
+        l.addView(slider("Volume utama", Cfg.master, v -> {
+            Cfg.master = v;
+        }), lp(-1, -2, 6));
+        l.addView(slider("Musik", Cfg.music, v -> Cfg.music = v), lp(-1, -2, 6));
+        l.addView(slider("Efek & ambien", Cfg.sfx, v -> Cfg.sfx = v), lp(-1, -2, 6));
+        l.addView(toggle("Getar", Cfg.vibrate, v -> Cfg.vibrate = v), lp(-1, -2, 6));
+        l.addView(head("TEKS"), lp(-1, -2, 18));
+        l.addView(segment("Kecepatan teks", new String[]{"Lambat", "Normal", "Cepat", "Langsung"}, Cfg.textSpeed, v -> Cfg.textSpeed = v), lp(-1, -2, 6));
+        l.addView(segment("Ukuran teks", new String[]{"Kecil", "Sedang", "Besar"}, Cfg.textSize, v -> {
+            Cfg.textSize = v;
+            applyTextSize();
+        }), lp(-1, -2, 6));
+        l.addView(head("JUMPSCARE"), lp(-1, -2, 18));
+        l.addView(segment("Intensitas", new String[]{"Penuh", "Ringan", "Mati"}, Cfg.scare, v -> Cfg.scare = v), lp(-1, -2, 6));
+        l.addView(label("Ringan: tanpa video hantu, guncangan lebih lembut. Mati: tanpa jumpscare.", 11, 0xFF8A7A74, Typeface.ITALIC), lp(-1, -2, 4));
+        l.addView(head("TAMPILAN PS1"), lp(-1, -2, 18));
+        l.addView(segment("Resolusi", new String[]{"Kasar", "Sedang", "Halus"}, Cfg.res, v -> {
+            Cfg.res = v;
+            applyRes();
+        }), lp(-1, -2, 6));
+        l.addView(slider("Kecerahan", (Cfg.bright - 0.6f) / 0.8f, v -> Cfg.bright = 0.6f + v * 0.8f), lp(-1, -2, 6));
+        l.addView(toggle("Getaran titik sudut (PS1 wobble)", Cfg.wobble, v -> Cfg.wobble = v), lp(-1, -2, 6));
+        l.addView(toggle("Dither warna", Cfg.dither, v -> Cfg.dither = v), lp(-1, -2, 6));
+        l.addView(toggle("Garis scan CRT", Cfg.scan, v -> Cfg.scan = v), lp(-1, -2, 6));
+        l.addView(toggle("Bintik film (grain)", Cfg.grain, v -> Cfg.grain = v), lp(-1, -2, 6));
+        l.addView(toggle("Vinyet tepi gelap", Cfg.vignette, v -> Cfg.vignette = v), lp(-1, -2, 6));
+        l.addView(toggle("Kamera bergoyang", Cfg.sway, v -> Cfg.sway = v), lp(-1, -2, 6));
+        l.addView(toggle("Hujan di luar rumah", Cfg.rain, v -> Cfg.rain = v), lp(-1, -2, 6));
+        sv.addView(l);
+        c.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1f));
+        c.addView(button("KEMBALI", () -> showSettings(false)), lp(-1, -2, 12));
+        settingsView.addView(c, new FrameLayout.LayoutParams(-1, -1));
+        settingsView.setVisibility(View.VISIBLE);
+    }
+
+    private interface FloatCb { void on(float v); }
+    private interface IntCb { void on(int v); }
+    private interface BoolCb { void on(boolean v); }
+
+    private TextView head(String t) {
+        TextView v = label(t, 12, 0xFFE8C070, Typeface.BOLD);
+        v.setLetterSpacing(0.15f);
+        return v;
+    }
+
+    private View slider(String name, float val, final FloatCb cb) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.VERTICAL);
+        row.setPadding(dp(12), dp(8), dp(12), dp(4));
+        row.setBackground(box(0xFF140C0E, 0xFF2A2022, 0));
+        row.addView(label(name, 13, 0xFFD8D0C8, Typeface.NORMAL), lp(-2, -2, 0));
+        SeekBar sb = new SeekBar(this);
+        sb.setMax(100);
+        sb.setProgress(Math.round(Math.max(0f, Math.min(1f, val)) * 100));
+        sb.getProgressDrawable().setColorFilter(0xFFC8321E, android.graphics.PorterDuff.Mode.SRC_IN);
+        sb.getThumb().setColorFilter(0xFFE8D8C8, android.graphics.PorterDuff.Mode.SRC_IN);
+        sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar b, int p, boolean user) {
+                if (user) cb.on(p / 100f);
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar b) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar b) {
+                Cfg.save(prefs);
+                sfx.shot("step_stone0", 0.6f);
+            }
+        });
+        row.addView(sb, lp(-1, -2, 0));
+        return row;
+    }
+
+    private View toggle(String name, boolean val, final BoolCb cb) {
+        final boolean[] st = {val};
+        final TextView v = label("", 13, 0xFFD8D0C8, Typeface.NORMAL);
+        v.setPadding(dp(12), dp(12), dp(12), dp(12));
+        v.setBackground(box(0xFF140C0E, 0xFF2A2022, 0));
+        final String nm = name;
+        final Runnable upd = () -> {
+            v.setText(nm + "   [" + (st[0] ? "NYALA" : "MATI") + "]");
+            v.setTextColor(st[0] ? 0xFFE8D8C8 : 0xFF7A6A64);
+        };
+        upd.run();
+        v.setOnClickListener(x -> {
+            st[0] = !st[0];
+            cb.on(st[0]);
+            Cfg.save(prefs);
+            sfx.shot("step_stone0", 0.5f);
+            upd.run();
+        });
+        return v;
+    }
+
+    private View segment(String name, final String[] opts, int val, final IntCb cb) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.VERTICAL);
+        row.setPadding(dp(12), dp(8), dp(12), dp(10));
+        row.setBackground(box(0xFF140C0E, 0xFF2A2022, 0));
+        row.addView(label(name, 13, 0xFFD8D0C8, Typeface.NORMAL), lp(-2, -2, 0));
+        LinearLayout seg = new LinearLayout(this);
+        final TextView[] tv = new TextView[opts.length];
+        for (int i = 0; i < opts.length; i++) {
+            final int ix = i;
+            tv[i] = label(opts[i], 12, 0xFFE8D8C8, Typeface.BOLD);
+            tv[i].setGravity(Gravity.CENTER);
+            tv[i].setPadding(dp(4), dp(9), dp(4), dp(9));
+            tv[i].setOnClickListener(x -> {
+                cb.on(ix);
+                Cfg.save(prefs);
+                sfx.shot("step_stone0", 0.5f);
+                for (int k = 0; k < tv.length; k++) tv[k].setBackground(box(k == ix ? 0xFF7A2020 : 0xFF1A0E10, 0xFF4A2A2A, 0));
+            });
+            tv[i].setBackground(box(i == val ? 0xFF7A2020 : 0xFF1A0E10, 0xFF4A2A2A, 0));
+            LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(0, -2, 1f);
+            seg.addView(tv[i], q);
+        }
+        row.addView(seg, lp(-1, -2, 6));
+        return row;
+    }
+
+    private void applyTextSize() {
+        textV.setTextSize(Cfg.textSize == 0 ? 15 : Cfg.textSize == 1 ? 17 : 20);
     }
 
     private void buildPause() {
@@ -269,8 +519,7 @@ public class MainActivity extends Activity {
         t.setLetterSpacing(0.2f);
         c.addView(t, lp(-2, -2, 0));
         c.addView(button("LANJUTKAN", () -> showPause(false)), lp(-1, -2, 28));
-        btnSound2 = button("", () -> toggleSound());
-        c.addView(btnSound2, lp(-1, -2, 12));
+        c.addView(button("PENGATURAN", () -> showSettings(true)), lp(-1, -2, 12));
         c.addView(button("MENU UTAMA", () -> {
             showPause(false);
             showMenuScene();
@@ -325,17 +574,6 @@ public class MainActivity extends Activity {
     private void refreshMenu() {
         btnContinue.setVisibility(prefs.getString("cur", "").isEmpty() ? View.GONE : View.VISIBLE);
         endingsBtn.setText("DAFTAR AKHIR  " + foundSet().size() + "/" + ENDINGS.length);
-        String s = "SUARA: " + (sfx.isOn() ? "NYALA" : "MATI");
-        btnSound.setText(s);
-        btnSound2.setText(s);
-    }
-
-    private void toggleSound() {
-        boolean on = !sfx.isOn();
-        sfx.setOn(on);
-        prefs.edit().putBoolean("sound", on).apply();
-        refreshMenu();
-        if (on) ambientFor(inGame && scene != null ? scene.loc : 0);
     }
 
     private void showMenuScene() {
@@ -345,7 +583,7 @@ public class MainActivity extends Activity {
         rend.setScene(0, 0, new java.util.ArrayList<Story.Actor>());
         refreshMenu();
         mainMenu.setVisibility(View.VISIBLE);
-        ambientFor(0);
+        sfx.setMenu();
     }
 
     private void showPause(boolean show) {
@@ -354,8 +592,15 @@ public class MainActivity extends Activity {
         pauseMenu.setVisibility(show ? View.VISIBLE : View.GONE);
     }
 
+    private int prevLoc = -1;
+
     private void ambientFor(int loc) {
-        sfx.startAmbient(loc == 0 || loc == 4 || loc == 11);
+        if (inGame && scene != null) sfx.setScene(loc, scene.mood);
+        else sfx.setMenu();
+    }
+
+    private boolean isOut(int l) {
+        return l == 0 || l == 4 || l == 11;
     }
 
     // ===== alur permainan =====
@@ -363,7 +608,8 @@ public class MainActivity extends Activity {
         have.clear();
         mainMenu.setVisibility(View.GONE);
         inGame = true;
-        go("P", false);
+        prevLoc = -1;
+        playIntro(R.raw.intro_ryn, 1f, () -> go("P", false));
     }
 
     private void continueGame() {
@@ -377,6 +623,7 @@ public class MainActivity extends Activity {
         if (!hv.isEmpty()) for (String x : hv.split(",")) have.add(x);
         mainMenu.setVisibility(View.GONE);
         inGame = true;
+        prevLoc = -1;
         go(cur, false);
     }
 
@@ -403,6 +650,11 @@ public class MainActivity extends Activity {
         endingView.setVisibility(View.GONE);
         rend.setScene(scene.loc, scene.mood, scene.actors);
         ambientFor(scene.loc);
+        if (prevLoc >= 0 && prevLoc != scene.loc) {
+            if (isOut(prevLoc) != isOut(scene.loc)) sfx.door();
+            sfx.steps(scene.loc, 3);
+        }
+        prevLoc = scene.loc;
         refreshItems();
         showTitle(scene.title);
         if (scene.end) {
@@ -484,7 +736,8 @@ public class MainActivity extends Activity {
         @Override
         public void run() {
             if (!typing) return;
-            shown = Math.min(full.length(), shown + 2);
+            int step = Cfg.textSpeed == 0 ? 1 : Cfg.textSpeed == 1 ? 2 : Cfg.textSpeed == 2 ? 4 : 9999;
+            shown = Math.min(full.length(), shown + step);
             textV.setText(full.substring(0, shown));
             if (shown >= full.length()) {
                 finishTyping();
@@ -511,7 +764,7 @@ public class MainActivity extends Activity {
     }
 
     private void onTap() {
-        if (!inGame || scene == null || pauseMenu.getVisibility() == View.VISIBLE
+        if (!inGame || scene == null || video != null || settingsView.getVisibility() == View.VISIBLE || pauseMenu.getVisibility() == View.VISIBLE
                 || endingView.getVisibility() == View.VISIBLE || mainMenu.getVisibility() == View.VISIBLE) return;
         if (typing) {
             finishTyping();
@@ -600,31 +853,45 @@ public class MainActivity extends Activity {
 
     // ===== efek horor =====
     private void applyEffects(Story.Line l) {
-        if (l.sfx == 1) sfx.knock();
-        if (l.sfx == 2) sfx.bell();
-        if (l.sfx == 3) rend.blackout(2.2f);
-        if (l.scare >= 0) doScare(l.scare);
+        if (l.sfx == 1) sfx.shot("knock", 0.9f);
+        if (l.sfx == 2) sfx.shot("bell", 0.8f);
+        if (l.sfx == 3) {
+            rend.blackout(2.2f);
+            sfx.shot("rise", 0.5f);
+        }
+        if (l.sfx == 4) sfx.shot("whisper", 0.8f);
+        if (l.sfx == 5) sfx.door();
+        if (l.sfx == 6) sfx.steps(scene.loc, 6);
+        if (l.sfx == 7) sfx.shot("giggle", 0.7f);
+        if (l.sfx == 8) sfx.shot("evil", 0.8f);
+        if (l.sfx == 9) {
+            sfx.shot("quake", 1f);
+            rend.scare(-2);
+            shake(1.0f, 1400);
+        }
+        if (l.scare == 3) {
+            if (Cfg.scare == 0) h.postDelayed(this::playScareVideo, 350);
+            else if (Cfg.scare == 1) doScare(0);
+        } else if (l.scare >= 0 && Cfg.scare != 2) {
+            doScare(l.scare);
+        }
     }
 
     private void doScare(int kind) {
         rend.scare(kind);
-        sfx.stinger();
-        try {
-            Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
-            if (v != null && v.hasVibrator()) {
-                if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createOneShot(320, VibrationEffect.DEFAULT_AMPLITUDE));
-                else v.vibrate(320);
-            }
-        } catch (Throwable e) {
-            // abaikan
-        }
+        sfx.scareHit();
+        vibrate(Cfg.scare == 1 ? 150 : 320);
         flashV.animate().cancel();
-        flashV.setAlpha(0.85f);
+        flashV.setAlpha(Cfg.scare == 1 ? 0.45f : 0.85f);
         flashV.animate().alpha(0f).setDuration(380).start();
+        shake(Cfg.scare == 1 ? 0.5f : 1f, 900);
+    }
+
+    private void shake(final float power, int ms) {
         ValueAnimator va = ValueAnimator.ofFloat(1f, 0f);
-        va.setDuration(900);
+        va.setDuration(ms);
         va.addUpdateListener(a -> {
-            float k = (float) a.getAnimatedValue() * dp(14);
+            float k = (float) a.getAnimatedValue() * dp(14) * power;
             gameRoot.setTranslationX((rnd.nextFloat() - 0.5f) * k);
             gameRoot.setTranslationY((rnd.nextFloat() - 0.5f) * k);
         });
@@ -651,13 +918,14 @@ public class MainActivity extends Activity {
         super.onResume();
         immersive();
         gl.onResume();
-        ambientFor(inGame && scene != null ? scene.loc : 0);
+        sfx.setPaused(false);
     }
 
     @Override
     protected void onPause() {
         gl.onPause();
-        sfx.stopAmbient();
+        sfx.setPaused(true);
+        stopVideo();
         super.onPause();
     }
 
@@ -676,7 +944,9 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (galleryView.getVisibility() == View.VISIBLE) {
+        if (settingsView.getVisibility() == View.VISIBLE) {
+            showSettings(false);
+        } else if (galleryView.getVisibility() == View.VISIBLE) {
             showGallery(false);
         } else if (pauseMenu.getVisibility() == View.VISIBLE) {
             showPause(false);
