@@ -59,7 +59,6 @@ final class FxView extends View {
         for (int y = 0; y < h; y += 4) c.drawRect(0, y, w, y + 2, p);
         // bintik
         p.setColor(0x22FFFFFF);
-        for (int i = 0; i < 40; i++) c.drawRect(r.nextInt(w), r.nextInt(h), 0, 0, p);
         for (int i = 0; i < 40; i++) {
             int x = r.nextInt(w), y = r.nextInt(h);
             c.drawRect(x, y, x + 2, y + 2, p);
