@@ -307,9 +307,10 @@ public class MainActivity extends Activity {
         mainMenu = overlay(0xFF050203);
         final ImageView art = new ImageView(this);
         art.setImageResource(R.drawable.menu_art);
-        art.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        art.setScaleType(ImageView.ScaleType.FIT_START);
+        art.setAdjustViewBounds(false);
         mainMenu.addView(art, new FrameLayout.LayoutParams(-1, -1));
-        ValueAnimator kb = ValueAnimator.ofFloat(1.04f, 1.16f);
+        ValueAnimator kb = ValueAnimator.ofFloat(1.0f, 1.06f);
         kb.setDuration(14000);
         kb.setRepeatMode(ValueAnimator.REVERSE);
         kb.setRepeatCount(ValueAnimator.INFINITE);
@@ -317,7 +318,7 @@ public class MainActivity extends Activity {
             float k = (float) a.getAnimatedValue();
             art.setScaleX(k);
             art.setScaleY(k);
-            art.setTranslationX((k - 1.1f) * dp(160));
+            
         });
         kb.start();
         View dim = new View(this);
@@ -869,11 +870,9 @@ public class MainActivity extends Activity {
             rend.scare(-2);
             shake(1.0f, 1400);
         }
-        if (l.scare == 3) {
+        if (l.scare >= 0) {
             if (Cfg.scare == 0) h.postDelayed(this::playScareVideo, 350);
-            else if (Cfg.scare == 1) doScare(0);
-        } else if (l.scare >= 0 && Cfg.scare != 2) {
-            doScare(l.scare);
+            else if (Cfg.scare == 1) doScare(l.scare == 3 ? 0 : l.scare);
         }
     }
 
