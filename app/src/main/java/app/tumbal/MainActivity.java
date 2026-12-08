@@ -305,22 +305,7 @@ public class MainActivity extends Activity {
 
     private void buildMainMenu() {
         mainMenu = overlay(0xFF050203);
-        final ImageView art = new ImageView(this);
-        art.setImageResource(R.drawable.menu_art);
-        art.setScaleType(ImageView.ScaleType.FIT_START);
-        art.setAdjustViewBounds(false);
-        mainMenu.addView(art, new FrameLayout.LayoutParams(-1, -1));
-        ValueAnimator kb = ValueAnimator.ofFloat(1.0f, 1.06f);
-        kb.setDuration(14000);
-        kb.setRepeatMode(ValueAnimator.REVERSE);
-        kb.setRepeatCount(ValueAnimator.INFINITE);
-        kb.addUpdateListener(a -> {
-            float k = (float) a.getAnimatedValue();
-            art.setScaleX(k);
-            art.setScaleY(k);
-            
-        });
-        kb.start();
+        mainMenu.addView(new ArtView(this, R.drawable.menu_art), new FrameLayout.LayoutParams(-1, -1));
         View dim = new View(this);
         GradientDrawable dg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[]{0x66000000, 0x22000000, 0xCC000000, 0xEE000000});
